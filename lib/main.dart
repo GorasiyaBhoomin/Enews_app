@@ -5,13 +5,19 @@ import 'theme_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize theme
   final themeProvider = ThemeProvider();
   await themeProvider.initializeTheme();
+  
+  // Removed connectivity monitoring
   
   runApp(MyApp(themeProvider: themeProvider));
 }
 
-class MyApp extends StatelessWidget {
+// Connectivity monitoring removed
+
+class MyApp extends StatelessWidget { 
   final ThemeProvider themeProvider;
   
   const MyApp({super.key, required this.themeProvider});

@@ -62,15 +62,17 @@ class _RegionState extends State<Region> {
               itemBuilder: (context, index) {
                 return GestureDetector(
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => NewsScreen(
-                          fetchLatestNews: false,
-                          region: regions[index].value.toString(),
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => NewsScreen(
+                            fetchLatestNews: false,
+                            region: regions[index].key.toString(),
+                            category: null,
+                            language: null,
+                          ),
                         ),
-                      ),
-                    );
+                      );
                   },
                   child: Container(
                     alignment: Alignment.center,

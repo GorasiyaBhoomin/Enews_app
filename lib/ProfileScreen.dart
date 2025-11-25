@@ -53,12 +53,14 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   Future<void> _loadUserPreferences() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _userInfo['name'] = prefs.getString('user_name') ?? 'John Doe';
-      _userInfo['email'] = prefs.getString('user_email') ?? 'john.doe@example.com';
-      _userInfo['phone'] = prefs.getString('user_phone') ?? '+1 234 567 8900';
-      _userInfo['isLoggedIn'] = prefs.getBool('is_logged_in') ?? true;
-    });
+    if (mounted) {
+      setState(() {
+        _userInfo['name'] = prefs.getString('user_name') ?? 'John Doe';
+        _userInfo['email'] = prefs.getString('user_email') ?? 'john.doe@example.com';
+        _userInfo['phone'] = prefs.getString('user_phone') ?? '+1 234 567 8900';
+        _userInfo['isLoggedIn'] = prefs.getBool('is_logged_in') ?? true;
+      });
+    }
   }
 
   Future<void> _saveUserPreferences() async {

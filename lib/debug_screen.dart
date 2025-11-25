@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
+import 'services/remote_services.dart';
 
 class DebugView extends StatefulWidget {
   const DebugView({Key? key}) : super(key: key);
@@ -9,84 +9,106 @@ class DebugView extends StatefulWidget {
 }
 
 class _DebugViewState extends State<DebugView> {
+  String _apiStatus = 'Not checked';
+  bool _isChecking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkApiStatus();
+  }
+
+  Future<void> _checkApiStatus() async {
+    setState(() {
+      _apiStatus = 'Checking...';
+      _isChecking = true;
+    });
+
+    try {
+      // Try to fetch a small amount of news to test the API
+      final newsService = NewsService();
+      final response = await newsService.fetchNews(page: 1);
+      setState(() {
+        _apiStatus = response.news.isNotEmpty
+            ? 'API working properly'
+            : 'API returned empty response';
+        _isChecking = false;
+      });
+    } catch (e) {
+      setState(() {
+        _apiStatus = 'API Error: $e';
+        _isChecking = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Debug Info'),
+        title: const Text('Debug Information'),
         backgroundColor: const Color(0xFF6366F1),
-        foregroundColor: Colors.white,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'App Information',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text('Platform: ${defaultTargetPlatform.name}'),
-                    Text('Debug Mode: ${kDebugMode}'),
-                    Text('Profile Mode: ${kProfileMode}'),
-                    Text('Release Mode: ${kReleaseMode}'),
-                  ],
+            _buildInfoCard(
+              'API Status',
+              _apiStatus,
+              _apiStatus.contains('working') ? Icons.check_circle : Icons.error,
+              _apiStatus.contains('working') ? Colors.green : 
+                _apiStatus == 'Checking...' ? Colors.orange : Colors.red,
+            ),
+            const SizedBox(height: 24),
+            Center(
+              child: ElevatedButton.icon(
+                onPressed: _isChecking ? null : _checkApiStatus,
+                icon: _isChecking 
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ) 
+                    : const Icon(Icons.refresh),
+                label: Text(_isChecking ? 'Checking...' : 'Refresh Status'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF6366F1),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Performance',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text('Widget Rebuild Count: Available'),
-                    const Text('Memory Usage: Monitor in DevTools'),
-                  ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoCard(String title, String value, IconData icon, Color color) {
+    return Card(
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: color),
+                const SizedBox(width: 8),
+                Text(
+                  title,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
-              ),
+              ],
             ),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Development Tools',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text('• Use Flutter Inspector'),
-                    const Text('• Check Performance Overlay'),
-                    const Text('• Monitor Network Requests'),
-                    const Text('• View Debug Console'),
-                  ],
-                ),
-              ),
+            const SizedBox(height: 12),
+            Text(
+              value,
+              style: TextStyle(fontSize: 16, color: color),
             ),
           ],
         ),

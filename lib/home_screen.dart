@@ -21,7 +21,8 @@ class _HomeScreenState extends State<HomeScreen>
   late AnimationController _navController;
 
   final List<Widget> _screens = const [
-    NewsScreen(fetchLatestNews: true),
+    // Show world news by default using the search API with category 'world'
+    NewsScreen(fetchLatestNews: false, category: 'world'),
     Categories(),
     Region(),
     LanguageListScreen(),
@@ -97,18 +98,7 @@ class _HomeScreenState extends State<HomeScreen>
         },
         children: _screens,
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const DebugView(),
-            ),
-          );
-        },
-        backgroundColor: const Color(0xFF6366F1),
-        child: const Icon(Icons.bug_report, color: Colors.white),
-      ),
+  // ...existing code... (floatingActionButton removed)
       bottomNavigationBar: SlideTransition(
         position: Tween<Offset>(
           begin: const Offset(0, 1),

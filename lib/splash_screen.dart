@@ -138,8 +138,8 @@ class _SplashScreenState extends State<SplashScreen>
         ),
         child: Stack(
           children: [
-            // Animated particles
-            ...List.generate(20, (index) => AnimatedParticle(
+            // Animated particles - reduced count to prevent performance issues
+            ...List.generate(8, (index) => AnimatedParticle(
               controller: _particleController,
               screenSize: size,
               index: index,

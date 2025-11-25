@@ -6,20 +6,13 @@ class NewsResponse {
   NewsResponse({required this.status, required this.news});
 
   factory NewsResponse.fromJson(Map<String, dynamic> json) {
-    if (kDebugMode) {
-      // Comment out noisy logs in release/profile builds
-      // ignore: avoid_print
-      print('🔍 Full API Response received');
-    }
+    // API response processing
     
     // CurrentsAPI returns 'news' array, but check for alternatives including RSS 'items'
     final dynamic newsRaw = json['news'] ?? json['articles'] ?? json['data'] ?? json['items'];
     final List<dynamic> newsList = newsRaw is List ? newsRaw : [];
     
-    if (kDebugMode) {
-      // ignore: avoid_print
-      print('🔍 Found ${newsList.length} news items');
-    }
+    // Process news items
 
     return NewsResponse(
       status: (json['status'] ?? 'ok').toString(),
