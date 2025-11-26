@@ -11,8 +11,7 @@ class Categories extends StatefulWidget {
   _CategoriesState createState() => _CategoriesState();
 }
 
-class _CategoriesState extends State<Categories>
-    with TickerProviderStateMixin {
+class _CategoriesState extends State<Categories> with TickerProviderStateMixin {
   late Future<CategoryModel> _futureCategories;
   late AnimationController _animationController;
   late AnimationController _staggerController;
@@ -66,7 +65,6 @@ class _CategoriesState extends State<Categories>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -76,12 +74,10 @@ class _CategoriesState extends State<Categories>
             pinned: true,
             backgroundColor: isDark ? const Color(0xFF1F1F1F) : Colors.white,
             flexibleSpace: FlexibleSpaceBar(
-              title: const Text(
+              titlePadding: const EdgeInsets.only(left: 16.0, bottom: 14.0),
+              title: Text(
                 'Categories',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
+                style: Theme.of(context).appBarTheme.titleTextStyle,
               ),
               background: Container(
                 decoration: BoxDecoration(
@@ -147,26 +143,24 @@ class _CategoriesState extends State<Categories>
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            '${snapshot.error}',
+                            'Please try again later.',
                             style: TextStyle(
                               color: isDark ? Colors.grey[300] : Colors.grey[600],
                             ),
-                            textAlign: TextAlign.center,
                           ),
-                          const SizedBox(height: 24),
-                          ElevatedButton.icon(
-                            onPressed: () {
-                              setState(() {
-                                _futureCategories = CategoryService().fetchCategory();
-                              });
-                            },
-                            icon: const Icon(Icons.refresh),
-                            label: const Text("Retry"),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF6366F1),
-                              foregroundColor: Colors.white,
+                          const SizedBox(height: 12),
+                          if (snapshot.error != null)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                              child: Text(
+                                'Details:\n${snapshot.error}',
+                                style: TextStyle(
+                                  color: Colors.redAccent,
+                                  fontSize: 14,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),
@@ -182,6 +176,7 @@ class _CategoriesState extends State<Categories>
                     ),
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
+                        final cat = categories[index];
                         return AnimatedBuilder(
                           animation: _staggerController,
                           builder: (context, child) {
@@ -190,10 +185,8 @@ class _CategoriesState extends State<Categories>
                               curve: Interval(
                                 (index * 0.1).clamp(0.0, 1.0),
                                 ((index * 0.1) + 0.4).clamp(0.0, 1.0),
-                                curve: Curves.elasticOut,
                               ),
                             );
-
                             return SlideTransition(
                               position: Tween<Offset>(
                                 begin: const Offset(0, 0.5),
@@ -202,7 +195,7 @@ class _CategoriesState extends State<Categories>
                               child: FadeTransition(
                                 opacity: animationValue,
                                 child: CategoryCard(
-                                  category: categories[index],
+                                  category: cat,
                                   color: _categoryColors[index % _categoryColors.length],
                                   icon: _categoryIcons[index % _categoryIcons.length],
                                 ),
@@ -246,8 +239,7 @@ class CategoryCard extends StatefulWidget {
   State<CategoryCard> createState() => _CategoryCardState();
 }
 
-class _CategoryCardState extends State<CategoryCard>
-    with SingleTickerProviderStateMixin {
+class _CategoryCardState extends State<CategoryCard> with SingleTickerProviderStateMixin {
   late AnimationController _hoverController;
 
   @override
@@ -269,7 +261,6 @@ class _CategoryCardState extends State<CategoryCard>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-
     return AnimatedBuilder(
       animation: _hoverController,
       builder: (context, child) {
@@ -306,6 +297,8 @@ class _CategoryCardState extends State<CategoryCard>
                           NewsScreen(
                         category: widget.category,
                         fetchLatestNews: false,
+                        region: null,
+                        language: null,
                       ),
                       transitionsBuilder: (context, animation, secondaryAnimation, child) {
                         return SlideTransition(
@@ -331,10 +324,23 @@ class _CategoryCardState extends State<CategoryCard>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        widget.icon,
-                        size: 40,
-                        color: Colors.white,
+                      // Use a colored container with icon instead of trying to load images
+                      Container(
+                        width: 60,
+                        height: 60,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: Icon(
+                          widget.icon,
+                          size: 30,
+                          color: Colors.white,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       Text(

@@ -20,62 +20,86 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Language'),
-      ),
-      body: FutureBuilder<List<MapEntry<String, dynamic>>>(
-        future: _futureLanguages,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            return Center(
-                child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'Error: ${snapshot.error}',
-                ),
-                MaterialButton(
-                  child: const Text("Retry"),
-                  onPressed: () {
-                    setState(() {
-                      _futureLanguages = LanguageService().fetchLanguages();
-                    });
-                  },
-                )
-              ],
-            ));
-          } else if (snapshot.hasData && snapshot.data!.isNotEmpty) {
-            final List<MapEntry<String, dynamic>> languages = snapshot.data!;
-            return ListView.builder(
-              itemCount: languages.length,
-              itemBuilder: (context, index) {
-                return ListTile(
-                  title: Text(
-                    languages[index].key,
-                    style: const TextStyle(fontSize: 18),
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            expandedHeight: 120,
+            floating: true,
+            pinned: true,
+            backgroundColor: isDark ? const Color(0xFF1F1F1F) : Colors.white,
+            flexibleSpace: FlexibleSpaceBar(
+              titlePadding: const EdgeInsets.only(left: 16.0, bottom: 14.0),
+              title:  
+              Text(
+                'Language', 
+                 style: Theme.of(context).appBarTheme.titleTextStyle,
+                 ),
+              background: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: isDark
+                        ? const [Color(0xFF2D2D2D), Color(0xFF1F1F1F)]
+                        : [const Color(0xFF6366F1).withOpacity(0.1), Colors.white],
                   ),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => NewsScreen(
-                          fetchLatestNews: false,
-                          language: languages[index].value.toString(),
-                        ),
-                      ),
-                    );
-                  },
+                ),
+              ),
+            ),
+          ),
+          FutureBuilder<List<MapEntry<String, dynamic>>>(
+            future: _futureLanguages,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const SliverFillRemaining(child: Center(child: CircularProgressIndicator()));
+              } else if (snapshot.hasError) {
+                return SliverFillRemaining(
+                    child: Center(
+                        child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text('Error: ${snapshot.error}'),
+                    MaterialButton(
+                      child: const Text("Retry"),
+                      onPressed: () {
+                        setState(() {
+                          _futureLanguages = LanguageService().fetchLanguages();
+                        });
+                      },
+                    )
+                  ],
+                )));
+              } else if (snapshot.hasData && snapshot.data!.isNotEmpty) {
+                final List<MapEntry<String, dynamic>> languages = snapshot.data!;
+                return SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      return ListTile(
+                        title: Text(languages[index].key, style: const TextStyle(fontSize: 18)),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => NewsScreen(
+                                fetchLatestNews: false,
+                                language: languages[index].value.toString(),
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                    childCount: languages.length,
+                  ),
                 );
-              },
-            );
-          } else {
-            // Handle the case where no languages are available
-            return const Center(child: Text('No languages available'));
-          }
-        },
+              } else {
+                return const SliverFillRemaining(child: Center(child: Text('No languages available')));
+              }
+            },
+          ),
+        ],
       ),
     );
   }

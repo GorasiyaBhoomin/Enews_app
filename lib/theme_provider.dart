@@ -25,12 +25,10 @@ class ThemeProvider with ChangeNotifier {
       secondary: Color(0xFF8B5CF6),
       tertiary: Color(0xFFEC4899),
       surface: Colors.white,
-      background: Color(0xFFF8FAFC),
       error: Color(0xFFEF4444),
       onPrimary: Colors.white,
       onSecondary: Colors.white,
       onSurface: Color(0xFF1F2937),
-      onBackground: Color(0xFF1F2937),
       onError: Colors.white,
     ),
     appBarTheme: const AppBarTheme(
@@ -40,8 +38,9 @@ class ThemeProvider with ChangeNotifier {
       iconTheme: IconThemeData(color: Color(0xFF6366F1)),
       titleTextStyle: TextStyle(
         color: Color(0xFF1F2937),
-        fontSize: 20,
+        fontSize: 28,
         fontWeight: FontWeight.bold,
+        height: 1.0,
       ),
     ),
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
@@ -51,25 +50,25 @@ class ThemeProvider with ChangeNotifier {
       type: BottomNavigationBarType.fixed,
       elevation: 0,
     ),
-    cardTheme: CardThemeData(
-      color: Colors.white,
-      elevation: 2,
-      shadowColor: Colors.black.withOpacity(0.1),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+      cardTheme: CardThemeData(
+        color: Colors.white,
+        elevation: 2,
+        shadowColor: Colors.black.withOpacity(0.1),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
       ),
-    ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ButtonStyle(
-        backgroundColor: MaterialStatePropertyAll<Color>(Color(0xFF6366F1)),
-        foregroundColor: MaterialStatePropertyAll<Color>(Colors.white),
-        elevation: MaterialStatePropertyAll<double>(2),
-        shape: MaterialStatePropertyAll<RoundedRectangleBorder>(
+        backgroundColor: WidgetStatePropertyAll<Color>(Color(0xFF6366F1)),
+        foregroundColor: WidgetStatePropertyAll<Color>(Colors.white),
+        elevation: WidgetStatePropertyAll<double>(2),
+        shape: WidgetStatePropertyAll<RoundedRectangleBorder>(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        padding: MaterialStatePropertyAll<EdgeInsets>(
+        padding: WidgetStatePropertyAll<EdgeInsets>(
           EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         ),
       ),
@@ -106,12 +105,10 @@ class ThemeProvider with ChangeNotifier {
       secondary: Color(0xFF8B5CF6),
       tertiary: Color(0xFFEC4899),
       surface: Color(0xFF1E293B),
-      background: Color(0xFF0F172A),
       error: Color(0xFFEF4444),
       onPrimary: Colors.white,
       onSecondary: Colors.white,
       onSurface: Color(0xFFF1F5F9),
-      onBackground: Color(0xFFF1F5F9),
       onError: Colors.white,
     ),
     appBarTheme: const AppBarTheme(
@@ -121,8 +118,9 @@ class ThemeProvider with ChangeNotifier {
       iconTheme: IconThemeData(color: Color(0xFF6366F1)),
       titleTextStyle: TextStyle(
         color: Color(0xFFF1F5F9),
-        fontSize: 20,
+        fontSize: 28,
         fontWeight: FontWeight.bold,
+        height: 1.0,
       ),
     ),
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
@@ -132,25 +130,25 @@ class ThemeProvider with ChangeNotifier {
       type: BottomNavigationBarType.fixed,
       elevation: 0,
     ),
-    cardTheme: const CardThemeData(
-      color: Color(0xFF1E293B),
-      elevation: 4,
-      shadowColor: Colors.black54,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
+      cardTheme: CardThemeData(
+        color: Color(0xFF1E293B),
+        elevation: 4,
+        shadowColor: Colors.black54,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
       ),
-    ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ButtonStyle(
-        backgroundColor: MaterialStatePropertyAll<Color>(Color(0xFF6366F1)),
-        foregroundColor: MaterialStatePropertyAll<Color>(Colors.white),
-        elevation: MaterialStatePropertyAll<double>(4),
-        shape: MaterialStatePropertyAll<RoundedRectangleBorder>(
+        backgroundColor: WidgetStatePropertyAll<Color>(Color(0xFF6366F1)),
+        foregroundColor: WidgetStatePropertyAll<Color>(Colors.white),
+        elevation: WidgetStatePropertyAll<double>(4),
+        shape: WidgetStatePropertyAll<RoundedRectangleBorder>(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        padding: MaterialStatePropertyAll<EdgeInsets>(
+        padding: WidgetStatePropertyAll<EdgeInsets>(
           EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         ),
       ),

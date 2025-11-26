@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'theme_provider.dart';
+import 'services/auth_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'login_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -16,15 +19,16 @@ class _ProfileScreenState extends State<ProfileScreen>
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
 
-  // Mock user data - Replace with actual user data from your auth service
   Map<String, dynamic> _userInfo = {
-    'name': 'John Doe',
-    'email': 'john.doe@example.com',
+    'name': 'Test User',
+    'email': 'test@example.com',
     'phone': '+1 234 567 8900',
     'joinDate': 'January 2024',
-    'avatar': null, // Can be asset path or network URL
+    'avatar': null,
     'isLoggedIn': true,
   };
+
+  User? _currentUser;
 
   @override
   void initState() {
@@ -48,17 +52,42 @@ class _ProfileScreenState extends State<ProfileScreen>
       curve: Curves.easeOutBack,
     ));
     _animationController.forward();
-    _loadUserPreferences();
+    _loadUserData();
+    
+    // Listen to auth state changes
+    FirebaseAuth.instance.authStateChanges().listen((User? user) {
+      if (mounted) {
+        _loadUserData();
+      }
+    });
   }
 
-  Future<void> _loadUserPreferences() async {
+  Future<void> _loadUserData() async {
+    _currentUser = FirebaseAuth.instance.currentUser;
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _userInfo['name'] = prefs.getString('user_name') ?? 'John Doe';
-      _userInfo['email'] = prefs.getString('user_email') ?? 'john.doe@example.com';
-      _userInfo['phone'] = prefs.getString('user_phone') ?? '+1 234 567 8900';
-      _userInfo['isLoggedIn'] = prefs.getBool('is_logged_in') ?? true;
-    });
+    
+    if (mounted) {
+      setState(() {
+        if (_currentUser != null) {
+          _userInfo['name'] = _currentUser!.displayName ?? 'User';
+          _userInfo['email'] = _currentUser!.email ?? '';
+          _userInfo['isLoggedIn'] = true;
+          _userInfo['joinDate'] = _formatJoinDate(_currentUser!.metadata.creationTime);
+        } else {
+          _userInfo['name'] = prefs.getString('user_name') ?? 'User';
+          _userInfo['email'] = prefs.getString('user_email') ?? '';
+          _userInfo['isLoggedIn'] = false;
+        }
+        _userInfo['phone'] = prefs.getString('user_phone') ?? '+1 234 567 8900';
+      });
+    }
+  }
+
+  String _formatJoinDate(DateTime? date) {
+    if (date == null) return 'January 2024';
+    final months = ['January', 'February', 'March', 'April', 'May', 'June',
+                   'July', 'August', 'September', 'October', 'November', 'December'];
+    return '${months[date.month - 1]} ${date.year}';
   }
 
   Future<void> _saveUserPreferences() async {
@@ -79,78 +108,78 @@ class _ProfileScreenState extends State<ProfileScreen>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     
+    final isDark = theme.brightness == Brightness.dark;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Profile',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 24,
-          ),
-        ),
-        leading: IconButton(
-          icon: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: theme.primaryColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              Icons.arrow_back_ios_new,
-              color: theme.primaryColor,
-              size: 18,
-            ),
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        actions: [
-          IconButton(
-            icon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: theme.primaryColor.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            expandedHeight: 120,
+            floating: true,
+            pinned: true,
+            backgroundColor: isDark ? const Color(0xFF1F1F1F) : Colors.white,
+            // leading removed to hide back arrow
+            actions: [
+              IconButton(
+                icon: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: theme.primaryColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.edit,
+                    color: theme.primaryColor,
+                    size: 18,
+                  ),
+                ),
+                onPressed: _showEditProfileDialog,
               ),
-              child: Icon(
-                Icons.edit,
-                color: theme.primaryColor,
-                size: 18,
+              const SizedBox(width: 8),
+            ],
+            flexibleSpace: FlexibleSpaceBar(
+              titlePadding: const EdgeInsets.only(left: 16.0, bottom: 14.0),
+              title: Text(
+                'Profile',
+                style: Theme.of(context).appBarTheme.titleTextStyle,
+              ),
+              background: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: isDark
+                        ? const [Color(0xFF2D2D2D), Color(0xFF1F1F1F)]
+                        : [const Color(0xFF6366F1).withOpacity(0.1), Colors.white],
+                  ),
+                ),
               ),
             ),
-            onPressed: () {
-              _showEditProfileDialog();
-            },
           ),
-          const SizedBox(width: 8),
+          SliverToBoxAdapter(
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: SlideTransition(
+                position: _slideAnimation,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildProfileHeader(),
+                      const SizedBox(height: 24),
+                      _buildLoginStatus(),
+                      const SizedBox(height: 24),
+
+                      _buildSettingsSection(),
+                      const SizedBox(height: 24),
+                      _buildAccountActions(),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
-      ),
-      body: FadeTransition(
-        opacity: _fadeAnimation,
-        child: SlideTransition(
-          position: _slideAnimation,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Profile Header
-                _buildProfileHeader(),
-                const SizedBox(height: 24),
-
-                // Login Status
-                _buildLoginStatus(),
-                const SizedBox(height: 24),
-
-                // Settings Section (Only Dark Mode)
-                _buildSettingsSection(),
-                const SizedBox(height: 24),
-
-                // Account Actions (Only About and Sign Out)
-                _buildAccountActions(),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -359,7 +388,46 @@ class _ProfileScreenState extends State<ProfileScreen>
             ),
           ),
           
-          // Dark Mode Toggle - Only setting remaining
+          // Logout Button (only when logged in)
+          if (_userInfo['isLoggedIn'] as bool)
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              leading: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.red.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.logout,
+                  color: Colors.red,
+                  size: 20,
+                ),
+              ),
+              title: const Text(
+                'Sign Out',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.red,
+                ),
+              ),
+              subtitle: Text(
+                'Sign out of your account',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: theme.colorScheme.onSurface.withOpacity(0.6),
+                ),
+              ),
+              trailing: Icon(
+                Icons.arrow_forward_ios,
+                size: 16,
+                color: theme.colorScheme.onSurface.withOpacity(0.4),
+              ),
+              onTap: _showSignOutDialog,
+            ),
+          
+          // Dark Mode Toggle
           Consumer<ThemeProvider>(
             builder: (context, themeProvider, child) {
               return _buildSettingsTile(
@@ -384,7 +452,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       );
                     }
                   },
-                  activeColor: theme.primaryColor,
+                  activeThumbColor: theme.primaryColor,
                 ),
               );
             },
@@ -435,6 +503,10 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
+
+
+
+
   Widget _buildAccountActions() {
     final theme = Theme.of(context);
 
@@ -457,15 +529,6 @@ class _ProfileScreenState extends State<ProfileScreen>
             title: 'About App',
             onTap: () {
               _showAboutDialog();
-            },
-          ),
-          const Divider(height: 1),
-          _buildActionTile(
-            icon: Icons.logout,
-            title: 'Sign Out',
-            isDestructive: true,
-            onTap: () {
-              _showSignOutDialog();
             },
           ),
         ],
@@ -668,7 +731,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           borderRadius: BorderRadius.circular(16),
         ),
         title: const Text('Sign Out'),
-        content: const Text('Are you sure you want to sign out? Your preferences will be saved.'),
+        content: const Text('Are you sure you want to sign out?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -676,18 +739,26 @@ class _ProfileScreenState extends State<ProfileScreen>
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.pop(context);
-              setState(() {
-                _userInfo['isLoggedIn'] = false;
-              });
-              await _saveUserPreferences();
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Successfully signed out'),
-                    duration: Duration(seconds: 2),
-                  ),
-                );
+              try {
+                await AuthService().signOut();
+                if (mounted) {
+                  Navigator.pop(context);
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(builder: (context) => const LoginScreen()),
+                    (route) => false,
+                  );
+                }
+              } catch (e) {
+                if (mounted) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Error signing out: $e'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
               }
             },
             style: ElevatedButton.styleFrom(
@@ -699,4 +770,6 @@ class _ProfileScreenState extends State<ProfileScreen>
       ),
     );
   }
+
+
 }

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:news_app/login_screen.dart';
+import 'auth_wrapper.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);
@@ -19,6 +19,9 @@ class _SplashScreenState extends State<SplashScreen>
   late Animation<double> _fadeAnimation;
   late Animation<double> _textFadeAnimation;
   late Animation<Offset> _slideAnimation;
+  Timer? _startTimer1;
+  Timer? _startTimer2;
+  Timer? _navigateTimer;
 
   @override
   void initState() {
@@ -75,21 +78,29 @@ class _SplashScreenState extends State<SplashScreen>
     _navigateToLogin();
   }
 
-  void _startAnimations() async {
-    await Future.delayed(const Duration(milliseconds: 500));
-    _controller.forward();
-    _particleController.repeat();
+  void _startAnimations() {
+    // Use cancellable Timers instead of Future.delayed so tests can cancel them
+    _startTimer1 = Timer(const Duration(milliseconds: 500), () {
+      if (mounted) {
+        _controller.forward();
+        _particleController.repeat();
+      }
 
-    await Future.delayed(const Duration(milliseconds: 800));
-    _textController.forward();
+      _startTimer2 = Timer(const Duration(milliseconds: 800), () {
+        if (mounted) {
+          _textController.forward();
+        }
+      });
+    });
   }
 
   void _navigateToLogin() {
-    Timer(const Duration(seconds: 3), () {
+    _navigateTimer = Timer(const Duration(seconds: 3), () {
+      if (!mounted) return;
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
           pageBuilder: (context, animation, secondaryAnimation) =>
-              const LoginScreen(),
+              const AuthWrapper(),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             return SlideTransition(
               position: Tween<Offset>(
@@ -113,6 +124,9 @@ class _SplashScreenState extends State<SplashScreen>
     _controller.dispose();
     _textController.dispose();
     _particleController.dispose();
+    _startTimer1?.cancel();
+    _startTimer2?.cancel();
+    _navigateTimer?.cancel();
     super.dispose();
   }
 
@@ -138,8 +152,8 @@ class _SplashScreenState extends State<SplashScreen>
         ),
         child: Stack(
           children: [
-            // Animated particles
-            ...List.generate(20, (index) => AnimatedParticle(
+            // Animated particles - reduced count to prevent performance issues
+            ...List.generate(8, (index) => AnimatedParticle(
               controller: _particleController,
               screenSize: size,
               index: index,

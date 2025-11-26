@@ -27,6 +27,7 @@ The app features a bottom navigation with four main sections:
 - Dart SDK
 - Android Studio / VS Code
 - Android Emulator or Physical Device
+- Firebase project (for authentication)
 
 ### Installation
 
@@ -41,7 +42,13 @@ cd news_app
 flutter pub get
 ```
 
-3. Run the app:
+3. Set up Firebase:
+   - Create a Firebase project at [Firebase Console](https://console.firebase.google.com/)
+   - Enable Authentication with Email/Password provider
+   - Download and place `google-services.json` in `android/app/`
+   - The `firebase_options.dart` file should be configured for your project
+
+4. Run the app:
 ```bash
 flutter run
 ```
@@ -78,6 +85,13 @@ The app uses the Currents API for news data. The API key is configured in `lib/s
 
 ## Features
 
+### Authentication
+- Firebase Authentication integration
+- Email/password login and registration
+- Password reset functionality
+- Automatic authentication state management
+- Secure user session handling
+
 ### News Display
 - Infinite scrolling for news articles
 - News detail view with full article information
@@ -88,12 +102,14 @@ The app uses the Currents API for news data. The API key is configured in `lib/s
 - Network error handling with user-friendly messages
 - Fallback data when API is unavailable
 - Retry functionality for failed requests
+- Authentication error handling
 
 ### UI/UX
 - Dark theme with blue accent colors
 - Responsive design
 - Loading indicators
 - Error states with retry options
+- Smooth authentication flow
 
 ## Dependencies
 
@@ -101,6 +117,10 @@ The app uses the Currents API for news data. The API key is configured in `lib/s
 - `http`: For API requests
 - `intl`: For date formatting
 - `cupertino_icons`: For iOS-style icons
+- `firebase_core`: Firebase core functionality
+- `firebase_auth`: Firebase Authentication
+- `provider`: State management
+- `shared_preferences`: Local storage
 
 ## Troubleshooting
 

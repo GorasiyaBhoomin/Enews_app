@@ -12,6 +12,7 @@ dependencies:
   flutter:
     sdk: flutter
   
+  sqflite: ^2.4.2
   # State Management
   provider: ^6.1.1
   
@@ -20,9 +21,15 @@ dependencies:
   
   # HTTP requests
   http: ^1.1.0
+  xml: ^6.5.0
   
   # Image caching for faster, reliable image loads
   cached_network_image: ^3.3.1
+  translator: ^1.0.4+1
+  firebase_core: ^3.15.2
+  firebase_auth: ^5.7.0
+  
+  # Connectivity monitoring removed
   
   # Other existing dependencies (add your current ones here)
   # cupertino_icons: ^1.0.2
