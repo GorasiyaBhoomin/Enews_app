@@ -8,14 +8,19 @@ import 'firebase_options.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
+<<<<<<< HEAD
   // Initialize Firebase
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
   
+=======
+>>>>>>> 6ac05e39957e35a5643233d8123e06309a4cf559
   // Initialize theme
   final themeProvider = ThemeProvider();
   await themeProvider.initializeTheme();
+  
+  // Removed connectivity monitoring
   
   runApp(MyApp(themeProvider: themeProvider));
 }

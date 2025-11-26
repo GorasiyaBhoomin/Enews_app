@@ -46,6 +46,7 @@ class _DebugViewState extends State<DebugView> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
+<<<<<<< HEAD
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
@@ -106,9 +107,74 @@ class _DebugViewState extends State<DebugView> {
             ),
           ),
         ],
+=======
+      appBar: AppBar(
+        title: const Text('Debug Information'),
+        backgroundColor: const Color(0xFF6366F1),
+>>>>>>> 6ac05e39957e35a5643233d8123e06309a4cf559
       ),
     );
   }
+
+  Widget _buildInfoCard(String title, String value, IconData icon, Color color) {
+    return Card(
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+<<<<<<< HEAD
+            Row(
+              children: [
+                Icon(icon, color: color),
+                const SizedBox(width: 8),
+                Text(
+                  title,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              value,
+              style: TextStyle(fontSize: 16, color: color),
+=======
+            _buildInfoCard(
+              'API Status',
+              _apiStatus,
+              _apiStatus.contains('working') ? Icons.check_circle : Icons.error,
+              _apiStatus.contains('working') ? Colors.green : 
+                _apiStatus == 'Checking...' ? Colors.orange : Colors.red,
+            ),
+            const SizedBox(height: 24),
+            Center(
+              child: ElevatedButton.icon(
+                onPressed: _isChecking ? null : _checkApiStatus,
+                icon: _isChecking 
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ) 
+                    : const Icon(Icons.refresh),
+                label: Text(_isChecking ? 'Checking...' : 'Refresh Status'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF6366F1),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                ),
+              ),
+>>>>>>> 6ac05e39957e35a5643233d8123e06309a4cf559
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+<<<<<<< HEAD
+=======
 
   Widget _buildInfoCard(String title, String value, IconData icon, Color color) {
     return Card(
@@ -139,4 +205,5 @@ class _DebugViewState extends State<DebugView> {
       ),
     );
   }
+>>>>>>> 6ac05e39957e35a5643233d8123e06309a4cf559
 }

@@ -167,6 +167,7 @@ class _NewsScreenState extends State<NewsScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
+<<<<<<< HEAD
       body: CustomScrollView(
         controller: _scrollController,
         slivers: [
@@ -341,6 +342,158 @@ class _NewsScreenState extends State<NewsScreen> {
         },
         childCount: _newsList.length + (_hasMore || loadingMoreError ? 1 : 0),
       ),
+=======
+      appBar: AppBar(
+        title: Text(_getTitle()),
+      ),
+      body: _buildBody(),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_newsList.isEmpty && _isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_newsList.isEmpty && loadingMoreError) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.cloud_off, size: 64, color: Colors.grey),
+            const SizedBox(height: 16),
+            const Text(
+              'Unable to load news',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            const Text('Please try again later', style: TextStyle(color: Colors.grey)),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: () async {
+                _fetchNews();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).primaryColor,
+                foregroundColor: Colors.white,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              ),
+              child: const Text("Retry"),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      controller: _scrollController,
+      itemCount: _newsList.length + (_hasMore || loadingMoreError ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (index == _newsList.length) {
+          if (_isLoading) {
+            return const Center(
+                child: Padding(
+              padding: EdgeInsets.all(16.0),
+              child: CircularProgressIndicator(),
+            ));
+          } else if (loadingMoreError) {
+            return SizedBox(
+              height: 100,
+              child: Center(
+                child: ElevatedButton(
+                  onPressed: _fetchNews,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).primaryColor,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: const Text("Retry"),
+                ),
+              ),
+            );
+          } else {
+            return const SizedBox.shrink();
+          }
+        }
+
+        final newsItem = _newsList[index];
+        String? imageUrl;
+        if (newsItem.image != null && newsItem.image != 'None' && newsItem.image!.startsWith('http')) {
+          imageUrl = newsItem.image;
+        }
+        // Fallback: try to extract from description HTML if image is missing
+        if (imageUrl == null && newsItem.description.isNotEmpty) {
+          imageUrl = _extractFirstImageFromHtml(newsItem.description);
+        }
+        return InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => NewsDetailScreen(newsItem: newsItem),
+              ),
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (imageUrl != null) ...[
+                  CachedNetworkImage(
+                    imageUrl: imageUrl,
+                    width: MediaQuery.of(context).size.width,
+                    height: 250,
+                    fit: BoxFit.cover,
+                    filterQuality: FilterQuality.low,
+                    memCacheHeight: 600,
+                    memCacheWidth: 1200,
+                    placeholder: (context, url) => const SizedBox(
+                      height: 250,
+                      child: Center(
+                          child: CircularProgressIndicator(strokeWidth: 2)),
+                    ),
+                    errorWidget: (context, url, error) => Image.asset(
+                      "assets/logo_image.png",
+                      width: MediaQuery.of(context).size.width,
+                      height: 250,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ] else ...[
+                  Image.asset(
+                    "assets/logo_image.png",
+                    width: MediaQuery.of(context).size.width,
+                    height: 250,
+                    fit: BoxFit.cover,
+                  ),
+                ],
+                Text(
+                  newsItem.title,
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  newsItem.description,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w300),
+                ),
+                const SizedBox(height: 15),
+                Row(
+                  children: [
+                    Expanded(child: Text("Author: ${newsItem.author}")),
+                    Expanded(
+                      child: Text("Published: ${newsItem.formattedDate}"),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+>>>>>>> 6ac05e39957e35a5643233d8123e06309a4cf559
     );
   }
 
@@ -369,6 +522,7 @@ class NewsDetailScreen extends StatelessWidget {
             newsItem.image!.startsWith('http'))
         ? newsItem.image
         : null;
+<<<<<<< HEAD
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       body: CustomScrollView(
@@ -445,6 +599,61 @@ class NewsDetailScreen extends StatelessWidget {
             ),
           ),
         ],
+=======
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(newsItem.title),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (imageUrl != null)
+              CachedNetworkImage(
+                imageUrl: imageUrl,
+                width: MediaQuery.of(context).size.width,
+                height: 250,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.low,
+                memCacheHeight: 600,
+                memCacheWidth: 1200,
+                placeholder: (context, url) => const SizedBox(
+                  height: 250,
+                  child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                ),
+                errorWidget: (context, url, error) => Image.asset(
+                  "assets/logo_image.png",
+                  width: MediaQuery.of(context).size.width,
+                  height: 250,
+                  fit: BoxFit.cover,
+                ),
+              )
+            else
+              Image.asset(
+                "assets/logo_image.png",
+                width: MediaQuery.of(context).size.width,
+                height: 250,
+                fit: BoxFit.cover,
+              ),
+            const SizedBox(height: 10),
+            Text(
+              newsItem.title,
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              newsItem.description,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w300),
+            ),
+            const SizedBox(height: 10),
+            Text('Author: ${newsItem.author}',
+                style: const TextStyle(fontSize: 16)),
+            Text('Published: ${newsItem.formattedDate}',
+                style: const TextStyle(fontSize: 16)),
+          ],
+        ),
+>>>>>>> 6ac05e39957e35a5643233d8123e06309a4cf559
       ),
     );
   }

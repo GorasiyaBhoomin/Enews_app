@@ -43,6 +43,7 @@ class _RegionState extends State<Region> {
                   ),
                 ),
               ),
+<<<<<<< HEAD
             ),
           ),
           FutureBuilder<List<MapEntry<String, dynamic>>>(
@@ -66,6 +67,38 @@ class _RegionState extends State<Region> {
                           },
                         )
                       ],
+=======
+              itemCount: regions.length,
+              itemBuilder: (context, index) {
+                return GestureDetector(
+                  onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => NewsScreen(
+                            fetchLatestNews: false,
+                            region: regions[index].key.toString(),
+                            category: null,
+                            language: null,
+                          ),
+                        ),
+                      );
+                  },
+                  child: Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[200],
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                    child: Text(
+                      regions[index].key,
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontSize: 16.0,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+>>>>>>> 6ac05e39957e35a5643233d8123e06309a4cf559
                     ),
                   ),
                 );

@@ -65,29 +65,12 @@ class _ProfileScreenState extends State<ProfileScreen>
   Future<void> _loadUserData() async {
     _currentUser = FirebaseAuth.instance.currentUser;
     final prefs = await SharedPreferences.getInstance();
-    
-    if (mounted) {
-      setState(() {
-        if (_currentUser != null) {
-          _userInfo['name'] = _currentUser!.displayName ?? 'User';
-          _userInfo['email'] = _currentUser!.email ?? '';
-          _userInfo['isLoggedIn'] = true;
-          _userInfo['joinDate'] = _formatJoinDate(_currentUser!.metadata.creationTime);
-        } else {
-          _userInfo['name'] = prefs.getString('user_name') ?? 'User';
-          _userInfo['email'] = prefs.getString('user_email') ?? '';
-          _userInfo['isLoggedIn'] = false;
-        }
-        _userInfo['phone'] = prefs.getString('user_phone') ?? '+1 234 567 8900';
-      });
-    }
-  }
-
-  String _formatJoinDate(DateTime? date) {
-    if (date == null) return 'January 2024';
-    final months = ['January', 'February', 'March', 'April', 'May', 'June',
-                   'July', 'August', 'September', 'October', 'November', 'December'];
-    return '${months[date.month - 1]} ${date.year}';
+    setState(() {
+      _userInfo['name'] = prefs.getString('user_name') ?? 'John Doe';
+      _userInfo['email'] = prefs.getString('user_email') ?? 'john.doe@example.com';
+      _userInfo['phone'] = prefs.getString('user_phone') ?? '+1 234 567 8900';
+      _userInfo['isLoggedIn'] = prefs.getBool('is_logged_in') ?? true;
+    });
   }
 
   Future<void> _saveUserPreferences() async {

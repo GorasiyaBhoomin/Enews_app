@@ -34,6 +34,7 @@
 - **External API:** Currents API for news data
 - **Dependencies:**
   - `http` for network requests
+<<<<<<< HEAD
   # Copilot Instructions for News App
 
   Purpose: give an AI coding agent the minimal, project-specific knowledge to be productive working on this Flutter app.
@@ -86,3 +87,29 @@
   - Add a short `DEVELOPER.md` with run/debug/test commands for the repo.
 
   If anything above is unclear or you want more examples/extractions (e.g., model field docs, explicit test run examples), tell me which area to expand.
+=======
+  - `intl` for date formatting
+  - `cupertino_icons` for iOS icons
+
+## Examples
+- **Category Screen:** Animated grid of categories, error/retry logic (`categories.dart`)
+- **Latest News:** Infinite scroll, detail view, image fallback (`latest_news.dart`)
+- **API Service:** Centralized API logic (`remote_services.dart`)
+
+## File References
+- `lib/main.dart`: App entry point
+- `lib/home_screen.dart`: Main navigation
+- `lib/data/models/`: Data models
+- `lib/services/remote_services.dart`: API logic
+- `lib/categories.dart`, `lib/latest_news.dart`: UI and data integration
+
+---
+
+**For AI agents:**
+- Always run `flutter pub get` after changing dependencies
+- Reference API key setup for API-related changes
+- Follow error handling and UI patterns as shown in main screens
+- Use provided models/services for data access
+
+If any section is unclear or missing, please provide feedback for improvement.
+>>>>>>> 6ac05e39957e35a5643233d8123e06309a4cf559
